@@ -1,72 +1,50 @@
 <?php
 
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ContactController;
-use App\Http\Controllers\CreateEventsController;
-use App\Http\Controllers\EditUsersController;
-use App\Http\Controllers\EventAdminController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\MyOrderController;
+use App\Http\Controllers\EventController;
+use App\Http\Controllers\Organizer\EventController as OrganizerEventController;
+use App\Http\Controllers\Organizer\GuestController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\StripeController;
-use App\Http\Controllers\TicketsController;
-use App\Mail\ContactMailer;
+use App\Http\Controllers\StripeWebhookController;
+use App\Http\Controllers\TicketController;
+use App\Http\Middleware\SetLocale;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
-Route::get('/test', function () {
-    return view('layouts.components.header');
-})->name("test");
-
-// Route::get('/home', function () {
-//     return view('dashboard');
-// })->middleware(['auth', 'verified'])->name('home');
-// ^^ Contact page :
+Route::get('/', [EventController::class, 'index'])->name('home');
+Route::get('/calendar', [EventController::class, 'calendar'])->name('events.calendar');
+Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
-Route::post('/contact/post', [ContactController::class, 'store'])->name('contact.store');
-// ^^ blogs page :
-Route::get('/blogs', function () {
-    return view('pages.blogs.blogs');
-})->name("blogs");
-// ^^ about page :
-Route::get('/about', function () {
-    return view('pages.about.about');
-})->name("about");
-// ^^ faq page :
-Route::get('/faq', function () {
-    return view('pages.faq.faq');
-})->name("faq");
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
+Route::post('/stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
+Route::post('/locale/{locale}', function (Request $request, string $locale) {
+    $request->session()->put('locale', $locale);
 
-// ^^ Home page :
-Route::get('/', [HomeController::class,  "index"])->name("home");
+    return back();
+})->whereIn('locale', SetLocale::LOCALES)->name('locale');
+
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    //* pages :
-    Route::middleware("role:organizer|admin")->group(function () {
-        // ^^ Create events page :
-        Route::get('/event', [CreateEventsController::class, 'index'])->name('event.index');
-        Route::post('/event/create', [CreateEventsController::class, 'store'])->name('event.post');
-        Route::put('/event/update/{event}', [CreateEventsController::class, 'update'])->name('event.update');
-        Route::delete('/event/delete/{event}', [CreateEventsController::class, 'destroy'])->name('event.delete');
-        Route::get('/calendar/events', [CreateEventsController::class, "show"]);
+
+    Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
+    Route::post('/events/{event}/tickets', [TicketController::class, 'store'])->middleware('throttle:20,1')->name('tickets.store');
+    Route::get('/tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
+    Route::get('/tickets/{ticket}/paid', [TicketController::class, 'paid'])->name('tickets.paid');
+    Route::get('/tickets/{ticket}/demo', [TicketController::class, 'demo'])->name('tickets.demo');
+    Route::post('/tickets/{ticket}/demo', [TicketController::class, 'payDemo'])->name('tickets.demo.pay');
+
+    Route::middleware('role:organizer|admin')->prefix('organizer')->name('organizer.')->group(function () {
+        Route::resource('events', OrganizerEventController::class)->except('show');
+        Route::get('events/{event}/guests', [GuestController::class, 'index'])->name('guests');
+        Route::post('events/{event}/check-in', [GuestController::class, 'checkIn'])->name('check-in');
     });
-    Route::middleware("role:admin")->group(function () {
-        // ^^ Edit_users page :
-        Route::get('/edit/users', [EditUsersController::class, 'index'])->name('users.index'); //admin
-        Route::put('/user/update/{user}', [EditUsersController::class, 'update'])->name('user.update');
-        Route::delete('/user/delete/{user}', [EditUsersController::class, 'destroy'])->name('user.delete');
-        // ^^ Edit_events_admin page :
-        Route::get('/events/admin', [EventAdminController::class, 'index'])->name('event_admin.index'); //admin
+
+    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::resource('users', UserController::class)->only(['index', 'update', 'destroy']);
     });
-    // ^^ Ticket page :
-    Route::get('/home/ticket/{event}', [TicketsController::class, 'show'])->name('ticket.show');
-    Route::post('/home/ticket/post', [TicketsController::class, 'store'])->name('ticket.post');
-    Route::get('/success/{ticket}', [TicketsController::class, "success"])->name('success');
-    // ^^ MyOrder page :
-    Route::get('/myorder', [MyOrderController::class, 'index'])->name('myorder.index');
 });
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';

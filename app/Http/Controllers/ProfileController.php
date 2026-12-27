@@ -16,7 +16,7 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
-        return view('profile.edit', [
+        return view('profile', [
             'user' => $request->user(),
         ]);
     }
@@ -34,7 +34,7 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        return Redirect::route('profile.edit')->with('status', __('Compte mis à jour.'));
     }
 
     /**
@@ -47,6 +47,9 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+        if ($user->events()->whereHas('tickets', fn ($q) => $q->paid())->exists()) {
+            return back()->with('error', __('Des billets sont vendus pour vos événements : le compte ne peut pas être supprimé.'));
+        }
 
         Auth::logout();
 

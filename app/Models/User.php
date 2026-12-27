@@ -2,58 +2,46 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable , HasRoles;
+    use HasFactory, HasRoles, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
-    protected $fillable = [
-        'name',
-        'email',
-        'password',
-        'phone',
-        'role',
-    ];
+    public const ROLES = ['attendee', 'organizer', 'admin'];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
+    /** Roles are never mass assignable: see syncRoles(). */
+    protected $fillable = ['name', 'email', 'password', 'phone'];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    protected $hidden = ['password', 'remember_token'];
+
     protected function casts(): array
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return ['email_verified_at' => 'datetime', 'password' => 'hashed'];
     }
 
-
-
-    public function events(){
-        return $this->hasMany(Events::class);
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class);
     }
-    public function tickets(){
-        return $this->hasMany(Tickets::class);
+
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(Ticket::class);
+    }
+
+    /** Deleting the account would also delete tickets that people have paid for. */
+    public function hasSales(): bool
+    {
+        return $this->tickets()->paid()->exists() || $this->events()->whereHas('tickets', fn ($q) => $q->paid())->exists();
+    }
+
+    public function roleName(): string
+    {
+        return $this->roles->first()->name ?? 'attendee';
     }
 }

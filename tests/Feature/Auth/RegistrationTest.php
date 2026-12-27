@@ -12,8 +12,17 @@ test('new users can register', function () {
         'email' => 'test@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
+        'role' => 'attendee',
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('home', absolute: false));
+});
+
+test('nobody can register as an admin', function () {
+    $this->post('/register', [
+        'name' => 'Intruder', 'email' => 'x@example.com', 'password' => 'password', 'password_confirmation' => 'password', 'role' => 'admin',
+    ])->assertSessionHasErrors('role');
+
+    $this->assertGuest();
 });

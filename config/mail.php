@@ -108,4 +108,7 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    /* Where the contact form is delivered. */
+    'contact' => env('CONTACT_EMAIL', env('MAIL_FROM_ADDRESS', 'hello@example.com')),
+
 ];

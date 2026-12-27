@@ -1,52 +1,10 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
-
-    <form method="POST" action="{{ route('login') }}">
+<x-auth-card :title="__('Connexion')">
+    <form method="post" action="{{ route('login') }}" class="space-y-5">
         @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" placeholder='insert your email' class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            placeholder="insert your password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Remember Me -->
-        {{-- <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800" name="remember">
-                <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember me') }}</span>
-            </label>
-        </div> --}}
-
-        <div class="flex items-center justify-end mt-4 gap-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-                @endif
-                <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('register') }}">
-                    {{ __('Register') }}
-                </a>
-
-
-            <x-primary-button class="ms-3 border-0">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
+        <x-field name="email" type="email" :label="__('E-mail')" autocomplete="username" required autofocus />
+        <x-field name="password" type="password" :label="__('Mot de passe')" autocomplete="current-password" required />
+        <label class="flex min-h-11 items-center gap-3"><input type="checkbox" name="remember" class="size-5 accent-night">{{ __('Rester connecté') }}</label>
+        <button class="btn w-full">{{ __('Se connecter') }}</button>
     </form>
-</x-guest-layout>
+    <p class="mt-5 flex flex-wrap justify-between gap-3 font-medium"><a class="underline" href="{{ route('register') }}">{{ __('Créer un compte') }}</a><a class="underline" href="{{ route('password.request') }}">{{ __('Mot de passe oublié ?') }}</a></p>
+</x-auth-card>

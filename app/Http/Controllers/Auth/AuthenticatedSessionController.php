@@ -14,8 +14,13 @@ class AuthenticatedSessionController extends Controller
     /**
      * Display the login view.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
+        // "Log in to book" brings the visitor back to the event. Only an event id is accepted, never an address.
+        if (ctype_digit((string) $request->query('next'))) {
+            redirect()->setIntendedUrl(route('events.show', $request->query('next')));
+        }
+
         return view('auth.login');
     }
 
@@ -42,6 +47,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/login');
+        return redirect()->route('home');
     }
 }

@@ -1,5 +1,96 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+@source '../views';
+@source '../../app/Enums';
 
+@theme {
+    --color-night: #171b34;
+    --color-night-soft: #2a3057;
+    --color-hall: #eceef5;
+    --color-line: #cdd2e1;
+    --color-mute: #565d78;
+    --color-spot: #ff8a6b;
+    --color-alert: #b42318;
+    --font-sans: 'Onest', system-ui, sans-serif;
+    --font-round: 'Unbounded', 'Onest', system-ui, sans-serif;
+}
 
+@layer base {
+    body {
+        @apply bg-hall font-sans text-night antialiased;
+    }
+    button,
+    select {
+        cursor: pointer;
+    }
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-night;
+    }
+    .bg-night :focus-visible {
+        @apply outline-spot;
+    }
+    h1,
+    h2 {
+        @apply font-round font-bold tracking-tight text-balance;
+    }
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .wrap {
+        @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+    }
+    .btn {
+        @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-night px-6 font-semibold text-white transition hover:bg-night-soft disabled:opacity-50;
+    }
+    .btn-spot {
+        @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-spot px-6 font-semibold text-night transition hover:bg-[#ff9d83];
+    }
+    .btn-line {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-night px-4 font-semibold transition hover:bg-night hover:text-white;
+    }
+    .field {
+        @apply min-h-12 w-full rounded-lg border border-[#8088a3] bg-white px-3 aria-invalid:border-alert;
+    }
+    .pick {
+        @apply inline-flex min-h-11 items-center rounded-lg border border-line bg-white px-4 font-medium transition hover:border-night aria-[current]:border-night aria-[current]:bg-night aria-[current]:text-white;
+    }
+    .panel {
+        @apply rounded-xl bg-white p-5 sm:p-7;
+    }
+    .num {
+        font-variant-numeric: tabular-nums;
+    }
+    /* A paper ticket: coloured stub, perforation, two punched notches. */
+    .ticket {
+        --stub: 104px;
+        display: grid;
+        grid-template-columns: var(--stub) 1fr;
+        border-radius: 14px;
+        background: linear-gradient(90deg, var(--c) var(--stub), #fff var(--stub));
+        mask:
+            radial-gradient(circle 9px at var(--stub) 0, transparent 97%, #000) intersect,
+            radial-gradient(circle 9px at var(--stub) 100%, transparent 97%, #000);
+    }
+    .ticket > :nth-child(2) {
+        border-left: 2px dashed var(--color-hall);
+    }
+}
+
+@media print {
+    header,
+    footer,
+    .no-print {
+        display: none !important;
+    }
+    body {
+        background: #fff;
+        print-color-adjust: exact;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}

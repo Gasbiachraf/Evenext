@@ -1,70 +1,21 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('register') }}">
+<x-auth-card :title="__('Créer un compte')">
+    <form method="post" action="{{ route('register') }}" class="space-y-5">
         @csrf
-
-        <!-- Name -->
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full border-2 " placeholder="insert your name" type="text" name="name" :value="old('name')" required
-                autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
-        </div>
-
-        <!-- Email Address -->
-        <div class="mt-2">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full rounded-lg  border-2" placeholder="insert your  email" type="email" name="email" :value="old('email')"
-                required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-        <!-- phone -->
-        <div class="mt-2">
-            <x-input-label for="phone" :value="__('Phone')" />
-            <x-text-input id="phone" class="block mt-1 w-full border-2  rounded-lg  " placeholder="insert your phone number" type="number" name="phone"
-                :value="old('phone')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('phone')" class="mt-2" />
-        </div>
-        <!-- role -->
-        <div class="mt-2">
-            <x-input-label for="role" :value="__('Register as')" />
-            <select name="role" id="role" class="block mt-1 w-full border-2 rounded-lg  border-[#d1d5db]" type="text"
-                :value="old('role')" required autocomplete="username">
-                <option value="" selected disabled  ><p class="text-[#a9bac7]" >Organizer/attendee</p></option>
-                <option value="organizer">Organizer</option>
-                <option value="attendee">Attendee</option>
-            </select>
-
-            <x-input-error :messages="$errors->get('role')" class="mt-2" />
-        </div>
-        <!-- Password -->
-        <div class="mt-2">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full rounded-lg  border-2" placeholder="insert your password" type="password" name="password" required
-                autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-2">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full rounded-lg  border-2" placeholder="conferm your password" type="password"
-                name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-2">
-            <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
-                href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
-
-            <x-primary-button class="ms-4 border-0">
-                {{ __('Register') }}
-            </x-primary-button>
-        </div>
+        <fieldset>
+            <legend class="mb-1.5 font-semibold">{{ __('Vous voulez surtout') }}</legend>
+            <div class="grid grid-cols-2 gap-2">
+                @foreach (['attendee' => __('Réserver'), 'organizer' => __('Organiser')] as $value => $label)
+                    <label class="flex min-h-12 items-center gap-2.5 rounded-lg border border-[#8088a3] px-3 font-medium has-checked:border-night has-checked:bg-hall"><input type="radio" name="role" value="{{ $value }}" class="size-4.5 accent-night" @checked(old('role', 'attendee') === $value)>{{ $label }}</label>
+                @endforeach
+            </div>
+            @error('role')<p class="mt-1.5 font-medium text-alert">{{ $message }}</p>@enderror
+        </fieldset>
+        <x-field name="name" :label="__('Nom')" autocomplete="name" required />
+        <x-field name="email" type="email" :label="__('E-mail')" autocomplete="username" required />
+        <x-field name="phone" type="tel" :label="__('Téléphone (facultatif)')" autocomplete="tel" />
+        <x-field name="password" type="password" :label="__('Mot de passe')" :hint="__('8 caractères minimum')" autocomplete="new-password" required />
+        <x-field name="password_confirmation" type="password" :label="__('Confirmer le mot de passe')" autocomplete="new-password" required />
+        <button class="btn w-full">{{ __('Créer mon compte') }}</button>
     </form>
-</x-guest-layout>
+    <p class="mt-5 font-medium"><a class="underline" href="{{ route('login') }}">{{ __('J’ai déjà un compte') }}</a></p>
+</x-auth-card>

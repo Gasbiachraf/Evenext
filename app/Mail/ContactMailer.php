@@ -3,8 +3,8 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -12,54 +12,17 @@ use Illuminate\Queue\SerializesModels;
 class ContactMailer extends Mailable
 {
     use Queueable, SerializesModels;
-    // public function index()
-    // {
-    //     // $hamza = $data;
-    //     return view('pages.contact.components.viewMailer');
-    // }
 
-    /**
-     * Create a new message instance.
-     */ public $data;
-    public function __construct($data)
-    {
+    /** @param array{name: string, email: string, subject: string, message: string} $data */
+    public function __construct(public array $data) {}
 
-        // 
-        $this->data = $data;
-    }
-
-    /**
-     * Get the message envelope.
-     */
     public function envelope(): Envelope
     {
-        $subject = "Inquiry from: " . $this->data['name'] . " - " . $this->data['subject'];
-        return new Envelope(
-            subject: $subject,
-            
-
-        );
+        return new Envelope(replyTo: [new Address($this->data['email'], $this->data['name'])], subject: 'EvenXt : '.$this->data['subject']);
     }
-
-    /**
-     * Get the message content definition.
-     */
-
 
     public function content(): Content
     {
-        return new Content(
-            view: 'pages.contact.components.viewMailer',
-        );
-    }
-
-    /**
-     * Get the attachments for the message.
-     *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
-     */
-    public function attachments(): array
-    {
-        return [];
+        return new Content(view: 'mail.contact');
     }
 }

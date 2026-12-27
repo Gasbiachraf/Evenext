@@ -3,39 +3,28 @@
 namespace App\Http\Controllers;
 
 use App\Mail\ContactMailer;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\View\View;
 
 class ContactController extends Controller
 {
-    //
-    public function index()
+    public function index(): View
     {
-
-        return view('pages.contact.contact');
+        return view('contact');
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        request()->validate([
-            "name" => "required",
-            "email" => "required",
-            "phone" => "required",
-            "subject" => "required",
-            "message" => "required",
-
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:255'],
+            'subject' => ['required', 'string', 'max:120'],
+            'message' => ['required', 'string', 'max:3000'],
         ]);
+        Mail::to(config('mail.contact'))->send(new ContactMailer($data));
 
-        $data = [
-            'name' => $request->name,
-            'email' => $request->email,
-            'phone' => $request->phone,
-            'subject' => $request->subject,
-            'message' => $request->message,
-            // Add any other data needed for the email
-        ];
-        
-        Mail::to("achrafgasbi2000@gmail.com")->send(new ContactMailer($data));
-        return back();
+        return back()->with('status', __('Message envoyé. Merci !'));
     }
 }

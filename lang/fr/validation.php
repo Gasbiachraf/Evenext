@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'after' => 'La date doit être après :date.',
+    'between' => ['numeric' => 'Indiquez un nombre entre :min et :max.'],
+    'confirmed' => 'Les deux mots de passe sont différents.',
+    'current_password' => 'Le mot de passe est incorrect.',
+    'date' => 'Cette date n’est pas valide.',
+    'email' => 'Cet e-mail n’est pas valide.',
+    'enum' => 'Ce choix n’est pas valide.',
+    'image' => 'Le fichier doit être une image.',
+    'in' => 'Ce choix n’est pas valide.',
+    'integer' => 'Indiquez un nombre entier.',
+    'lowercase' => 'Écrivez l’e-mail en minuscules.',
+    'max' => ['string' => ':max caractères au maximum.', 'file' => 'Le fichier dépasse :max Ko.'],
+    'mimes' => 'Formats acceptés : :values.',
+    'min' => ['string' => ':min caractères au minimum.'],
+    'password' => ['letters' => 'Ajoutez au moins une lettre.', 'mixed' => 'Ajoutez une majuscule et une minuscule.', 'numbers' => 'Ajoutez au moins un chiffre.', 'symbols' => 'Ajoutez au moins un symbole.', 'uncompromised' => 'Ce mot de passe a fuité. Choisissez-en un autre.'],
+    'required' => 'Ce champ est obligatoire.',
+    'string' => 'Ce champ doit être un texte.',
+    'unique' => 'Un compte existe déjà avec cette valeur.',
+    'uploaded' => 'L’envoi du fichier a échoué.',
+    'custom' => ['date_start' => ['after' => 'La date doit être dans le futur.'], 'date_end' => ['after' => 'La fin doit être après le début.']],
+    'attributes' => [],
+];
